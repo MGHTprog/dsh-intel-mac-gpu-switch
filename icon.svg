@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="36" height="36" viewBox="0 0 36 36" fill="none">
+  <title>Intel Mac GPU Switch</title>
+  <g stroke="#1789BD" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <rect x="8" y="8" width="20" height="20" rx="4" fill="#E8F8FF"/>
+    <path d="M13 4v4m5-4v4m5-4v4m-10 20v4m5-4v4m5-4v4M4 13h4m-4 5h4m-4 5h4m20-10h4m-4 5h4m-4 5h4"/>
+    <path d="M12.5 15h11l-2.5-2.5m2.5 8.5h-11l2.5 2.5" stroke="#1853A5"/>
+  </g>
+</svg>

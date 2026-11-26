@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "DSH-Intel Mac GPU 切换",
+    "description": "为下次通过启动器打开 DeepSeek Harness 选择自动、Intel 集显或 AMD 独显，并可查看独立 WebGL 测试上下文的渲染器。仅支持原生运行的双显卡 Intel Mac。"
+  }
+}

@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "DSH-Intel Mac GPU Switch",
+    "description": "Choose Automatic, integrated Intel, or discrete AMD for the next manual DeepSeek Harness launcher run. Check the renderer of a separate WebGL test context. Native dual-GPU Intel Mac only."
+  }
+}
