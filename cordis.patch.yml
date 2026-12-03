@@ -1,1 +1,3 @@
-dsh-intel-mac-gpu-switch: {}
+- insert:
+    - id: dsh-intel-mac-gpu-switch
+      name: dsh-intel-mac-gpu-switch

@@ -1,6 +1,6 @@
 {
   "name": "dsh-intel-mac-gpu-switch",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "license": "MIT",
   "repository": { "type": "git", "url": "git+https://github.com/MGHTprog/dsh-intel-mac-gpu-switch.git" },
   "description": "Choose the next launcher GPU preference for DeepSeek Harness on a dual-GPU Intel Mac.",
