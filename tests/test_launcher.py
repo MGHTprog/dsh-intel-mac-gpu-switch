@@ -35,11 +35,11 @@ esac
 ''',
     "/usr/libexec/PlistBuddy": '''
 [[ $1 == -c && $2 == 'Print :CFBundleIdentifier' ]] || exit 2
-printf '%s\\n' "${FAKE_BUNDLE_ID:-com.deepseek.harness}"
+printf '%s\\n' "${FAKE_BUNDLE_ID:-com.deepseek.dsh}"
 ''',
     "/usr/bin/osascript": '''
 [[ $1 == -l && $2 == JavaScript && $3 == -e ]] || exit 2
-[[ $4 == *'runningApplicationsWithBundleIdentifier("com.deepseek.harness")'* ]] || exit 2
+[[ $4 == *'runningApplicationsWithBundleIdentifier(argv[0])'* && $5 == 'com.deepseek.dsh' ]] || exit 2
 printf '%s\\n' "${FAKE_RUNNING-0}"
 exit "${FAKE_QUERY_EXIT:-0}"
 ''',
@@ -74,7 +74,7 @@ class LauncherTest(unittest.TestCase):
             stub.write_text(f"#!/bin/bash\n{body}", encoding="utf-8")
             stub.chmod(0o755)
             source = source.replace(original, shlex.quote(str(stub)))
-        source = source.replace("'/Applications/DeepSeek Harness.app'", shlex.quote(str(self.app)))
+        source = source.replace("'/Applications/DeepSeekHarness.app'", shlex.quote(str(self.app)))
         self.script = root / LAUNCHER.name
         self.script.write_text(source, encoding="utf-8")
         self.script.chmod(0o755)

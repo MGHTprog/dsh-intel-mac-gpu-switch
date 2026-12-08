@@ -40,8 +40,8 @@ case $mode in
   *) fail 'Invalid saved GPU mode. Save it again in the plugin.' ;;
 esac
 
-app='/Applications/DeepSeek Harness.app'
-bundle_id='com.deepseek.harness'
+app='/Applications/DeepSeekHarness.app'
+bundle_id='com.deepseek.dsh'
 [[ -x "$app/Contents/MacOS/DeepSeek Harness" ]] ||
   fail "The stock DeepSeek Harness app was not found at $app."
 actual_id=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' "$app/Contents/Info.plist" 2>/dev/null) ||
@@ -52,8 +52,10 @@ actual_id=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' "$app/Content
 # Apple Events (which can launch that app). Refuse to proceed if the check fails.
 running=$(/usr/bin/osascript -l JavaScript -e '
   ObjC.import("AppKit");
-  $.NSRunningApplication.runningApplicationsWithBundleIdentifier("com.deepseek.harness").count;
-') || fail 'Could not check whether DeepSeek Harness is running. Nothing was launched.'
+  function run(argv) {
+    return $.NSRunningApplication.runningApplicationsWithBundleIdentifier(argv[0]).count;
+  }
+' "$bundle_id") || fail 'Could not check whether DeepSeek Harness is running. Nothing was launched.'
 case $running in
   0) ;;
   ''|*[!0-9]*) fail 'Could not check whether DeepSeek Harness is running. Nothing was launched.' ;;
