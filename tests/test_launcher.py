@@ -6,6 +6,7 @@ Run from the repository: python3 -B -m unittest discover -s tests
 import os
 from pathlib import Path
 import shlex
+import shutil
 import subprocess
 import tempfile
 import unittest
@@ -34,12 +35,16 @@ case ${FAKE_GPU:-dual} in
 esac
 ''',
     "/usr/libexec/PlistBuddy": '''
-[[ $1 == -c && $2 == 'Print :CFBundleIdentifier' ]] || exit 2
-printf '%s\\n' "${FAKE_BUNDLE_ID:-com.deepseek.dsh}"
+[[ $1 == -c ]] || exit 2
+case $2 in
+  'Print :CFBundleIdentifier') printf '%s\\n' "${FAKE_BUNDLE_ID:-com.deepseek.harness}";;
+  'Print :CFBundleExecutable') printf '%s\\n' "${FAKE_EXECUTABLE:-DeepSeek Harness}";;
+  *) exit 2;;
+esac
 ''',
     "/usr/bin/osascript": '''
 [[ $1 == -l && $2 == JavaScript && $3 == -e ]] || exit 2
-[[ $4 == *'runningApplicationsWithBundleIdentifier(argv[0])'* && $5 == 'com.deepseek.dsh' ]] || exit 2
+[[ $4 == *'runningApplicationsWithBundleIdentifier(argv[0])'* && $5 == "${FAKE_BUNDLE_ID:-com.deepseek.harness}" ]] || exit 2
 printf '%s\\n' "${FAKE_RUNNING-0}"
 exit "${FAKE_QUERY_EXIT:-0}"
 ''',
@@ -61,9 +66,8 @@ class LauncherTest(unittest.TestCase):
         self.mode = self.home / ".dsh" / MODE_PATH
         self.mode.parent.mkdir(parents=True)
         self.app = root / "DeepSeek Harness.app"
-        self.binary = self.app / "Contents/MacOS/DeepSeek Harness"
-        self.binary.parent.mkdir(parents=True)
-        self.binary.touch(mode=0o755)
+        self.second_app = root / "second stock.app"
+        self.binary = self.make_stock_app(self.app)
 
         # Rebind macOS commands and stock app location in the isolated copy only.
         # Actual code intentionally has no override for any system executable.
@@ -74,10 +78,22 @@ class LauncherTest(unittest.TestCase):
             stub.write_text(f"#!/bin/bash\n{body}", encoding="utf-8")
             stub.chmod(0o755)
             source = source.replace(original, shlex.quote(str(stub)))
-        source = source.replace("'/Applications/DeepSeekHarness.app'", shlex.quote(str(self.app)))
+        source = source.replace("'/Applications/DeepSeek Harness.app'", shlex.quote(str(self.app)))
+        source = source.replace("'/Applications/DeepSeekHarness.app'", shlex.quote(str(self.second_app)))
+        source = source.replace("'/Applications/DeepSeekHarnessIntel.app'", shlex.quote(str(root / "third stock.app")))
         self.script = root / LAUNCHER.name
         self.script.write_text(source, encoding="utf-8")
         self.script.chmod(0o755)
+
+    def make_stock_app(self, path, asar=True):
+        binary = path / "Contents/MacOS/DeepSeek Harness"
+        binary.parent.mkdir(parents=True)
+        binary.touch(mode=0o755)
+        if asar:
+            resources = path / "Contents/Resources"
+            resources.mkdir(parents=True, exist_ok=True)
+            (resources / "app.asar").touch()
+        return binary
 
     def run_launcher(self, **env):
         if self.open_log.exists():
@@ -92,6 +108,12 @@ class LauncherTest(unittest.TestCase):
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertEqual(self.open_log.read_bytes(), b"\0".join(
             os.fsencode(arg) for arg in ("-a", self.app, *extras, "")))
+
+    def assert_launch_to(self, app, *extras, **env):
+        result = self.run_launcher(**env)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(self.open_log.read_bytes(), b"\0".join(
+            os.fsencode(arg) for arg in ("-a", app, *extras, "")))
 
     def assert_refuses(self, diagnostic, **env):
         result = self.run_launcher(**env)
@@ -157,7 +179,16 @@ class LauncherTest(unittest.TestCase):
     def test_missing_or_mismatched_bundle_never_launches(self):
         self.assert_refuses("Unexpected bundle identifier", FAKE_BUNDLE_ID="com.example.other")
         self.binary.chmod(0o644)
-        self.assert_refuses("was not found")
+        self.assert_refuses("No stock DeepSeek Harness app")
+
+    def test_stock_app_candidates_fall_back_in_order(self):
+        self.make_stock_app(self.second_app)
+        self.assert_launch_to(self.app)
+        shutil.rmtree(self.app)
+        self.assert_launch_to(self.second_app)
+        shutil.rmtree(self.second_app)
+        self.make_stock_app(self.second_app, asar=False)
+        self.assert_refuses("No stock DeepSeek Harness app")
 
     def test_launch_error_is_reported(self):
         result = self.run_launcher(FAKE_LAUNCH_EXIT="1")

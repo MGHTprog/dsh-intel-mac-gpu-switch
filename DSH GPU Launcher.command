@@ -40,13 +40,30 @@ case $mode in
   *) fail 'Invalid saved GPU mode. Save it again in the plugin.' ;;
 esac
 
-app='/Applications/DeepSeekHarness.app'
-bundle_id='com.deepseek.dsh'
-[[ -x "$app/Contents/MacOS/DeepSeek Harness" ]] ||
-  fail "The stock DeepSeek Harness app was not found at $app."
-actual_id=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' "$app/Contents/Info.plist" 2>/dev/null) ||
-  fail "Could not read the bundle identifier at $app."
-[[ $actual_id == "$bundle_id" ]] || fail "Unexpected bundle identifier at $app."
+# Prefer the current stock app and fall back to older installs. A candidate must
+# contain the packaged runtime so a user-made shortcut is never launched.
+apps=(
+  '/Applications/DeepSeek Harness.app'
+  '/Applications/DeepSeekHarness.app'
+  '/Applications/DeepSeekHarnessIntel.app'
+)
+app=
+bundle_id=
+for candidate in "${apps[@]}"; do
+  [[ -f "$candidate/Contents/Resources/app.asar" ]] || continue
+  id=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' "$candidate/Contents/Info.plist" 2>/dev/null) || continue
+  exe=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleExecutable' "$candidate/Contents/Info.plist" 2>/dev/null) || continue
+  [[ -n $id && -n $exe && -x "$candidate/Contents/MacOS/$exe" ]] || continue
+  app=$candidate
+  bundle_id=$id
+  break
+done
+[[ -n $app ]] ||
+  fail 'No stock DeepSeek Harness app was found in /Applications.'
+case $bundle_id in
+  com.deepseek.harness|com.deepseek.dsh|local.deepseek.harness.intel) ;;
+  *) fail "Unexpected bundle identifier at $app." ;;
+esac
 
 # A read-only AppKit query matches by bundle ID without targeting an app with
 # Apple Events (which can launch that app). Refuse to proceed if the check fails.

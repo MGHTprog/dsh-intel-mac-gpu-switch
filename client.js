@@ -38,6 +38,21 @@ window.__ModuleLoader__.load({
       .intelMacGpuSwitch button:disabled { cursor: default; opacity: .55; }
       .intelMacGpuSwitch button:focus-visible, .intelMacGpuSwitch select:focus-visible { outline: 2px solid var(--dsw-alias-label-primary); outline-offset: 2px; }
       .intelMacGpuSwitch__panel { position: absolute; top: calc(100% + 6px); left: 0; width: min(22rem, calc(100vw - 24px)); box-sizing: border-box; max-height: calc(100dvh - 88px); overflow: auto; padding: 12px; font-size: 13px; line-height: 1.4; border: 1px solid var(--dsw-alias-border-l3); border-radius: 10px; background: var(--dsw-alias-bg-overlay); }
+      /* rc.4 renders the separate Harness wordmark inside the macOS sidebar's drag row. */
+      @supports (right: anchor(right)) {
+        [data-window-drag]:has(svg[viewBox='26 0 156 24']) { anchor-name: --intel-gpu-brand-row; }
+        :root:has([data-window-drag] svg[viewBox='26 0 156 24']) .intelMacGpuSwitch {
+          left: auto;
+          right: anchor(--intel-gpu-brand-row right);
+          top: calc(anchor(--intel-gpu-brand-row center) - 13px);
+        }
+        :root:has([data-window-drag] svg[viewBox='26 0 156 24']) .intelMacGpuSwitch__panel {
+          position: fixed;
+          top: calc(anchor(--intel-gpu-brand-row center) + 19px);
+          left: 12px;
+        }
+      }
+      [data-sidebar-collapsed] .intelMacGpuSwitch { display: none; }
       .intelMacGpuSwitch__row { display: flex; gap: 8px; align-items: center; justify-content: space-between; }
       .intelMacGpuSwitch__panel h2 { font: inherit; font-weight: 600; margin: 0; }
       .intelMacGpuSwitch__panel p { margin: 8px 0; }
@@ -142,7 +157,7 @@ window.__ModuleLoader__.load({
         toggle.current?.focus();
       }
       if (!available) return null;
-      return h('div', { className: 'intelMacGpuSwitch', 'data-intel-mac-gpu-switch': '', onKeyDown(event) {
+      return h('div', { className: 'intelMacGpuSwitch', 'data-intel-mac-gpu-switch': '', 'data-window-drag-controls': '', onKeyDown(event) {
         if (event.key === 'Escape' && open) { event.stopPropagation(); close(); }
       } },
       h('style', null, styles),
@@ -152,7 +167,7 @@ window.__ModuleLoader__.load({
           else { setOpen(true); void refresh(); }
         },
       }, t('toggle')),
-      open && h('section', { id, className: 'intelMacGpuSwitch__panel', 'aria-labelledby': `${id}-title` },
+      open && h('section', { id, className: 'intelMacGpuSwitch__panel', 'data-window-drag-exclude': '', 'aria-labelledby': `${id}-title` },
         h('div', { className: 'intelMacGpuSwitch__row' },
           h('h2', { id: `${id}-title` }, t('title')),
           h('button', { type: 'button', onClick: close, 'aria-label': t('close') }, '×')),
