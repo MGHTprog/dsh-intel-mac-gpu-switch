@@ -26,4 +26,4 @@ The plugin and launcher use the same one-line file: `${DSH_HOME:-$HOME/.dsh}/plu
 
 Run `npm test` for isolated logic checks, or `npm pack --dry-run --ignore-scripts` to inspect the package contents. Neither command installs the bundle or runs the launcher.
 
-MIT © 2026 MGHTprog.
+[MIT + NO CLAUDE (MITNC-1.0)](LICENSE) © 2026 MGHTprog. Previously released versions retain their existing grants; DeepSeek Harness and other third-party components are not covered by this license.
